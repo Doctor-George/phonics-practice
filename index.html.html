@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A–Z Phonics Interactive Practice</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --primary: #4f46e5;
+      --primary-light: #e0e7ff;
+      --accent: #f59e0b;
+      --success: #10b981;
+      --error: #ef4444;
+      --text: #1e293b;
+      --muted: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 20px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    header p {
+      color: var(--muted);
+    }
+
+    /* Mode Tabs */
+    .tabs {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      padding: 10px 22px;
+      border: 2px solid var(--primary);
+      background: var(--card);
+      color: var(--primary);
+      font-weight: 600;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 1rem;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* Video & Live Banner Section */
+    .player-card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+      margin-bottom: 24px;
+    }
+
+    .video-wrapper {
+      position: relative;
+      width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #000;
+    }
+
+    video {
+      width: 100%;
+      display: block;
+      max-height: 480px;
+    }
+
+    .live-banner {
+      margin-top: 16px;
+      padding: 16px;
+      background: var(--primary-light);
+      border-radius: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .current-focus {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .big-letter {
+      font-size: 2.5rem;
+      font-weight: 800;
+      background: var(--primary);
+      color: #fff;
+      width: 64px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 14px;
+    }
+
+    .phrase-box h2 {
+      font-size: 1.4rem;
+      color: var(--text);
+    }
+
+    .phrase-box span {
+      font-size: 1rem;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--card);
+      color: var(--text);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+      transition: 0.2s;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn.loop-active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    /* A-Z Grid */
+    .grid-title {
+      font-size: 1.2rem;
+      margin-bottom: 12px;
+      color: var(--text);
+    }
+
+    .alphabet-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
+      gap: 12px;
+    }
+
+    .letter-card {
+      background: var(--card);
+      border: 2px solid transparent;
+      border-radius: 12px;
+      padding: 14px 10px;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      transition: all 0.2s;
+    }
+
+    .letter-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+
+    .letter-card.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .letter-card .emoji {
+      font-size: 1.8rem;
+      margin-bottom: 4px;
+    }
+
+    .letter-card .letters {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .letter-card .word {
+      font-size: 0.9rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Quiz Section */
+    .quiz-card {
+      display: none;
+      background: var(--card);
+      border-radius: 16px;
+      padding: 30px;
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+    }
+
+    .quiz-card.active {
+      display: block;
+    }
+
+    .quiz-score {
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 16px;
+    }
+
+    .quiz-prompt-emoji {
+      font-size: 5rem;
+      margin: 10px 0;
+    }
+
+    .quiz-prompt-word {
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-bottom: 24px;
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      max-width: 500px;
+      margin: 0 auto 20px;
+    }
+
+    .quiz-opt-btn {
+      padding: 18px;
+      font-size: 1.6rem;
+      font-weight: 800;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      background: #fff;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .quiz-opt-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .quiz-opt-btn.correct {
+      background: var(--success);
+      color: #fff;
+      border-color: var(--success);
+    }
+
+    .quiz-opt-btn.wrong {
+      background: var(--error);
+      color: #fff;
+      border-color: var(--error);
+    }
+
+    .quiz-feedback {
+      font-size: 1.1rem;
+      font-weight: 600;
+      min-height: 28px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .quiz-options {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🔤 A–Z Phonics Practice</h1>
+      <p>Watch the song, click any letter to jump and repeat, or test your skills!</p>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tabWatch" onclick="switchMode('watch')">📺 Watch & Practice</button>
+      <button class="tab-btn" id="tabQuiz" onclick="switchMode('quiz')">🎯 Letter Quiz</button>
+    </div>
+
+    <!-- WATCH & PRACTICE VIEW -->
+    <div id="watchView">
+      <div class="player-card">
+        <div class="video-wrapper">
+          <!-- Make sure video_1.mp4 is in the same GitHub folder as index.html -->
+          <video id="phonicsVideo" controls playsinline>
+            <source src="video_1.mp4" type="video/mp4" />
+            Your browser does not support the video tag.
+          </video>
+        </div>
+
+        <div class="live-banner">
+          <div class="current-focus">
+            <div class="big-letter" id="activeLetter">Aa</div>
+            <div class="phrase-box">
+              <h2 id="activeWord">🍎 Apple</h2>
+              <span id="activeChant">"a - a - apple"</span>
+            </div>
+          </div>
+          <div class="controls">
+            <button class="btn" id="replayBtn" onclick="replayCurrent()">↺ Replay Letter</button>
+            <button class="btn" id="loopBtn" onclick="toggleLoop()">🔁 Loop: OFF</button>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="grid-title">Click a letter to practice:</h3>
+      <div class="alphabet-grid" id="alphabetGrid"></div>
+    </div>
+
+    <!-- QUIZ VIEW -->
+    <div class="quiz-card" id="quizView">
+      <div class="quiz-score">Score: <span id="scoreVal">0</span> / <span id="totalVal">0</span></div>
+      <p>Which letter does this word start with?</p>
+      <div class="quiz-prompt-emoji" id="quizEmoji">🍎</div>
+      <div class="quiz-prompt-word" id="quizWord">_ pple</div>
+      <div class="quiz-options" id="quizOptions"></div>
+      <div class="quiz-feedback" id="quizFeedback"></div>
+      <button class="btn" style="background: var(--primary); color: #fff;" onclick="nextQuestion()">Next Word ➔</button>
+    </div>
+  </div>
+
+  <script>
+    // Timestamps synced to video_1.mp4 (in seconds)
+    const phonicsData = [
+      { letter: "Aa", upper: "A", word: "Apple", blank: "_pple", chant: "a - a - apple", emoji: "🍎", start: 0, end: 5 },
+      { letter: "Bb", upper: "B", word: "Ball", blank: "_all", chant: "b - b - ball", emoji: "⚽", start: 5, end: 9 },
+      { letter: "Cc", upper: "C", word: "Cat", blank: "_at", chant: "c - c - cat", emoji: "🐱", start: 9, end: 13 },
+      { letter: "Dd", upper: "D", word: "Dog", blank: "_og", chant: "d - d - dog", emoji: "🐶", start: 13, end: 22 },
+      { letter: "Ee", upper: "E", word: "Elephant", blank: "_lephant", chant: "e - e - elephant", emoji: "🐘", start: 22, end: 27 },
+      { letter: "Ff", upper: "F", word: "Frog", blank: "_rog", chant: "f - f - frog", emoji: "🐸", start: 27, end: 31 },
+      { letter: "Gg", upper: "G", word: "Guitar", blank: "_uitar", chant: "g - g - guitar", emoji: "🎸", start: 31, end: 35 },
+      { letter: "Hh", upper: "H", word: "Hat", blank: "_at", chant: "h - h - hat", emoji: "🎩", start: 35, end: 44 },
+      { letter: "Ii", upper: "I", word: "Igloo", blank: "_gloo", chant: "i - i - igloo", emoji: "🧊", start: 44, end: 50 },
+      { letter: "Jj", upper: "J", word: "Jump", blank: "_ump", chant: "j - j - jump", emoji: "🐰", start: 50, end: 55 },
+      { letter: "Kk", upper: "K", word: "Kangaroo", blank: "_angaroo", chant: "k - k - kangaroo", emoji: "🦘", start: 55, end: 59 },
+      { letter: "Ll", upper: "L", word: "Lion", blank: "_ion", chant: "l - l - lion", emoji: "🦁", start: 59, end: 71 },
+      { letter: "Mm", upper: "M", word: "Monkey", blank: "_onkey", chant: "m - m - monkey", emoji: "🐵", start: 71, end: 75 },
+      { letter: "Nn", upper: "N", word: "Nurse", blank: "_urse", chant: "n - n - nurse", emoji: "🩺", start: 75, end: 79 },
+      { letter: "Oo", upper: "O", word: "Octopus", blank: "_ctopus", chant: "o - o - octopus", emoji: "🐙", start: 79, end: 83 },
+      { letter: "Pp", upper: "P", word: "Pumpkin", blank: "_umpkin", chant: "p - p - pumpkin", emoji: "🎃", start: 83, end: 95 },
+      { letter: "Qq", upper: "Q", word: "Queen", blank: "_ueen", chant: "q - q - queen", emoji: "👑", start: 95, end: 99 },
+      { letter: "Rr", upper: "R", word: "Rocket", blank: "_ocket", chant: "r - r - rocket", emoji: "🚀", start: 99, end: 103 },
+      { letter: "Ss", upper: "S", word: "Snake", blank: "_nake", chant: "s - s - snake", emoji: "🐍", start: 103, end: 107 },
+      { letter: "Tt", upper: "T", word: "Train", blank: "_rain", chant: "t - t - train", emoji: "🚂", start: 107, end: 119 },
+      { letter: "Uu", upper: "U", word: "Umbrella", blank: "_mbrella", chant: "u - u - umbrella", emoji: "☂️", start: 119, end: 123 },
+      { letter: "Vv", upper: "V", word: "Violin", blank: "_iolin", chant: "v - v - violin", emoji: "🎻", start: 123, end: 127 },
+      { letter: "Ww", upper: "W", word: "Watch", blank: "_atch", chant: "w - w - watch", emoji: "⌚", start: 127, end: 131 },
+      { letter: "Xx", upper: "X", word: "Box", blank: "Bo_", chant: "x - x - box", emoji: "📦", start: 131, end: 143 },
+      { letter: "Yy", upper: "Y", word: "Yellow", blank: "_ellow", chant: "y - y - yellow", emoji: "💛", start: 143, end: 148 },
+      { letter: "Zz", upper: "Z", word: "Zebra", blank: "_ebra", chant: "z - z - zebra", emoji: "🦓", start: 148, end: 156 }
+    ];
+
+    const video = document.getElementById("phonicsVideo");
+    const grid = document.getElementById("alphabetGrid");
+    const activeLetterEl = document.getElementById("activeLetter");
+    const activeWordEl = document.getElementById("activeWord");
+    const activeChantEl = document.getElementById("activeChant");
+    const loopBtn = document.getElementById("loopBtn");
+
+    let currentIndex = 0;
+    let isLooping = false;
+
+    // Render A-Z buttons
+    phonicsData.forEach((item, idx) => {
+      const card = document.createElement("div");
+      card.className = "letter-card" + (idx === 0 ? " active" : "");
+      card.id = `card-${idx}`;
+      card.innerHTML = `
+        <div class="emoji">${item.emoji}</div>
+        <div class="letters">${item.letter}</div>
+        <div class="word">${item.word}</div>
+      `;
+      card.onclick = () => selectLetter(idx);
+      grid.appendChild(card);
+    });
+
+    function selectLetter(idx) {
+      currentIndex = idx;
+      const item = phonicsData[idx];
+      updateBanner(idx);
+      video.currentTime = item.start;
+      video.play();
+    }
+
+    function updateBanner(idx) {
+      const item = phonicsData[idx];
+      activeLetterEl.textContent = item.letter;
+      activeWordEl.textContent = `${item.emoji} ${item.word}`;
+      activeChantEl.textContent = `"${item.chant}"`;
+
+      document.querySelectorAll(".letter-card").forEach((el, i) => {
+        el.classList.toggle("active", i === idx);
+      });
+    }
+
+    function replayCurrent() {
+      video.currentTime = phonicsData[currentIndex].start;
+      video.play();
+    }
+
+    function toggleLoop() {
+      isLooping = !isLooping;
+      loopBtn.textContent = isLooping ? "🔁 Loop: ON" : "🔁 Loop: OFF";
+      loopBtn.classList.toggle("loop-active", isLooping);
+    }
+
+    // Sync UI with video playback & handle loop mode
+    video.addEventListener("timeupdate", () => {
+      const t = video.currentTime;
+      const currentItem = phonicsData[currentIndex];
+
+      if (isLooping && t >= currentItem.end) {
+        video.currentTime = currentItem.start;
+        return;
+      }
+
+      if (!isLooping) {
+        const foundIdx = phonicsData.findIndex(item => t >= item.start && t < item.end);
+        if (foundIdx !== -1 && foundIdx !== currentIndex) {
+          currentIndex = foundIdx;
+          updateBanner(foundIdx);
+        }
+      }
+    });
+
+    // Mode Switching
+    function switchMode(mode) {
+      const isWatch = mode === "watch";
+      document.getElementById("watchView").style.display = isWatch ? "block" : "none";
+      document.getElementById("quizView").classList.toggle("active", !isWatch);
+      document.getElementById("tabWatch").classList.toggle("active", isWatch);
+      document.getElementById("tabQuiz").classList.toggle("active", !isWatch);
+
+      if (!isWatch) {
+        video.pause();
+        nextQuestion();
+      }
+    }
+
+    // Quiz Logic
+    let score = 0;
+    let total = 0;
+    let currentQuizItem = null;
+    let answered = false;
+
+    function nextQuestion() {
+      answered = false;
+      document.getElementById("quizFeedback").textContent = "";
+      currentQuizItem = phonicsData[Math.floor(Math.random() * phonicsData.length)];
+
+      document.getElementById("quizEmoji").textContent = currentQuizItem.emoji;
+      document.getElementById("quizWord").textContent = currentQuizItem.blank;
+
+      // Pick 3 random distractors + 1 correct answer
+      const options = new Set([currentQuizItem.upper]);
+      while (options.size < 4) {
+        const rand = phonicsData[Math.floor(Math.random() * phonicsData.length)].upper;
+        options.add(rand);
+      }
+
+      const shuffled = Array.from(options).sort(() => Math.random() - 0.5);
+      const optionsContainer = document.getElementById("quizOptions");
+      optionsContainer.innerHTML = "";
+
+      shuffled.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.className = "quiz-opt-btn";
+        btn.textContent = opt;
+        btn.onclick = () => checkAnswer(btn, opt);
+        optionsContainer.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(btn, chosen) {
+      if (answered) return;
+      answered = true;
+      total++;
+
+      const feedback = document.getElementById("quizFeedback");
+      document.getElementById("quizWord").textContent = currentQuizItem.word;
+
+      if (chosen === currentQuizItem.upper) {
+        score++;
+        btn.classList.add("correct");
+        feedback.style.color = "var(--success)";
+        feedback.textContent = `🎉 Great job! "${currentQuizItem.chant}"`;
+      } else {
+        btn.classList.add("wrong");
+        feedback.style.color = "var(--error)";
+        feedback.textContent = `Almost! ${currentQuizItem.word} starts with ${currentQuizItem.upper}.`;
+        document.querySelectorAll(".quiz-opt-btn").forEach(b => {
+          if (b.textContent === currentQuizItem.upper) b.classList.add("correct");
+        });
+      }
+
+      document.getElementById("scoreVal").textContent = score;
+      document.getElementById("totalVal").textContent = total;
+    }
+  </script>
+</body>
+</html>
